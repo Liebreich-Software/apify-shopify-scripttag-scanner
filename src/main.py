@@ -362,10 +362,16 @@ async def run_audit(
                             deep_ok = await tracker.charge_once(EVENT_STORE_DEEP_AUDIT, record["domain"])
                             if deep_ok:
                                 record["billedEvent"] = f"{EVENT_STORE_AUDITED}+{EVENT_STORE_DEEP_AUDIT}"
-                    else:
+                    elif tracker.limit_reached:
                         # Budget cap hit before pushing billed store
                         record["notes"].append("Billing cap reached; store not billed.")
                         return
+                    else:
+                        # charge() returned 0 without a limit (e.g. Actor is not
+                        # on PAY_PER_EVENT yet): SDK warns and returns
+                        # charged_count=0, limit=False. Keep the record unbilled
+                        # instead of dropping audit output.
+                        record["notes"].append("Charge returned 0 (not PAY_PER_EVENT); store not billed.")
                 records.append(record)
 
             pause_s = max(delay_ms / 1000.0, crawl_delay_s)
@@ -437,7 +443,7 @@ async def apify_main() -> None:
                 res = await Actor.charge(event_name=event_name, count=count)
             except Exception as exc:
                 Actor.log.warning("Actor.charge(%s) failed: %s", event_name, exc)
-                return (0, True)
+                return (0, False)
             if res is None:
                 return (count, False)
             charged_count = int(getattr(res, "charged_count", count))
@@ -448,10 +454,10 @@ async def apify_main() -> None:
         if output["datasetItems"]:
             await Actor.push_data(output["datasetItems"])
 
-        await Actor.set_value("AGENCY_AUDIT.csv", output["agencyCsv"], content_type="text/csv; charset=utf-8")
-        await Actor.set_value("FINDINGS_DETAIL.csv", output["findingsCsv"], content_type="text/csv; charset=utf-8")
+        await Actor.set_value("AGENCY_AUDIT.csv", output["agencyCsv"], content_type="text/csv")
+        await Actor.set_value("FINDINGS_DETAIL.csv", output["findingsCsv"], content_type="text/csv")
         await Actor.set_value("AUDIT_SUMMARY.json", output["summary"], content_type="application/json")
-        await Actor.set_value("AGENCY_REPORT.html", output["htmlReport"], content_type="text/html; charset=utf-8")
+        await Actor.set_value("AGENCY_REPORT.html", output["htmlReport"], content_type="text/html")
         cnt = output["summary"]["counts"]
         Actor.log.info(
             "Audit complete: inputs=%d shopify=%d asyncLoad=%d dualStack=%d billed=$%.2f",

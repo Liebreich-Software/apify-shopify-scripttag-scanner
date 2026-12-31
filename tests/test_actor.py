@@ -592,3 +592,49 @@ def test_red_redirect_ssrf_downgrade_and_charge_limit_keeps_last_paid(monkeypatc
     assert len(out["datasetItems"]) == 1
     assert out["datasetItems"][0]["domain"] == "shop-one.com"
 
+
+
+def test_red_kvs_content_types_match_schema_and_charge_tolerates_non_ppe() -> None:
+    """Live-run regression: KVS set_value must use bare schema content types.
+
+    Apify rejects ``text/csv; charset=utf-8`` (parameters) against the KVS
+    schema ``text/csv`` with ``Invalid content type``. Before PPE is
+    configured, ``Actor.charge`` raises/returns nothing usable; the audit
+    must still complete and write all outputs (charge failure must never
+    fail the run or drop billable records silently without a dataset row).
+    """
+    import inspect
+
+    from src import main as main_mod
+
+    src = inspect.getsource(main_mod.apify_main)
+    assert 'content_type="text/csv; charset=utf-8"' not in src
+    assert 'content_type="text/html; charset=utf-8"' not in src
+    assert 'content_type="text/csv"' in src
+    assert 'content_type="text/html"' in src
+    # Charge failure must be treated as unbilled-but-continue (0, False would
+    # stop billing loop as limit-hit; must continue auditing uncharged).
+    assert "return (0, False)" in src
+    # Behavioural RED: charge returning (0, False) (non-PPE SDK path) must
+    # keep the audited Shopify record unbilled, not drop it.
+    async def _charge_non_ppe(_ev: str, count: int, _idem: str) -> tuple[int, bool]:
+        return (0, False)
+
+    def _mock_ok_charge(url: str, **_kw) -> FetchResult:
+        if url.endswith("/robots.txt"):
+            return _ok_fetch(url, "User-agent: *\nAllow: /\n", {"content-type": "text/plain"})
+        return _ok_fetch(url, CLEAN_MODERN_HTML)
+
+    out = asyncio.run(
+        run_audit(
+            {"storeDomains": ["shop-one.com", "shop-two.com"], "concurrency": 1, "requestDelayMs": 0},
+            fetcher=_mock_ok_charge,
+            charge_fn=_charge_non_ppe,
+            today=FIXED_TODAY,
+            sleep_fn=lambda _s: asyncio.sleep(0),
+        )
+    )
+    assert len(out["datasetItems"]) == 2
+    assert all(r["billedEvent"] is None for r in out["datasetItems"])
+    assert out["summary"]["billing"]["eventsCharged"][EVENT_STORE_AUDITED] == 0
+    assert out["summary"]["billing"]["limitReached"] is False
