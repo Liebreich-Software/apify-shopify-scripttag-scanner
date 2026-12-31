@@ -1,0 +1,30 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Shopify ScriptTag Extinction Auditor Key-Value Store",
+  "collections": {
+    "agencyCsv": {
+      "title": "Agency Lead Matrix CSV (CWE-1236 Safe)",
+      "description": "One row per audited domain, Excel UTF-8 BOM, OWASP formula-injection neutralized.",
+      "key": "AGENCY_AUDIT.csv",
+      "contentTypes": ["text/csv"]
+    },
+    "findingsCsv": {
+      "title": "Per-Finding Remediation Detail CSV",
+      "description": "One row per detected legacy ScriptTag, checkout risk, performance issue, or A11y gap.",
+      "key": "FINDINGS_DETAIL.csv",
+      "contentTypes": ["text/csv"]
+    },
+    "summary": {
+      "title": "Executive Audit Summary JSON",
+      "description": "Aggregate readiness metrics, timelines, pricing event counters, and error counts.",
+      "key": "AUDIT_SUMMARY.json",
+      "contentTypes": ["application/json"]
+    },
+    "htmlReport": {
+      "title": "CSP-Safe Agency HTML Report",
+      "description": "Printable executive report with zero inline JS and zero inline style attributes.",
+      "key": "AGENCY_REPORT.html",
+      "contentTypes": ["text/html"]
+    }
+  }
+}

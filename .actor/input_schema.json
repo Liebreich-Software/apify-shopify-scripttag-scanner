@@ -1,0 +1,91 @@
+{
+  "title": "Shopify ScriptTag Extinction & Checkout Risk Auditor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "storeDomains": {
+      "title": "Shopify store domains or HTTPS URLs",
+      "type": "array",
+      "description": "List of public Shopify store domains or HTTPS URLs (e.g., \"example-store.myshopify.com\" or \"https://www.brand.com\"). Duplicates are automatically deduplicated before fetching and billing. Private IPs, localhost, non-HTTPS schemes, credentials, and non-443 ports are hard-blocked (SSRF protection).",
+      "editor": "stringList",
+      "default": [],
+      "prefill": [
+        "shopify.supply"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "storeUrls": {
+      "title": "Optional start URL objects (Apify RequestList format)",
+      "type": "array",
+      "description": "Alternative Apify request-list format (e.g., [{\"url\": \"https://brand.com\"}]). Merged and deduplicated with storeDomains.",
+      "editor": "requestListSources",
+      "default": []
+    },
+    "respectRobotsTxt": {
+      "title": "Respect robots.txt (recommended, always on for compliance)",
+      "type": "boolean",
+      "description": "When enabled (default), fetches and parses /robots.txt (RFC 9309) before requesting each storefront homepage and honors Crawl-delay. Disallowed stores are skipped cleanly and never billed.",
+      "default": true
+    },
+    "checkSampleProductPage": {
+      "title": "Deep PDP check (optional +$0.05/store add-on)",
+      "type": "boolean",
+      "description": "When enabled, also fetches 1 public /products/... page linked directly from the homepage to catch product-page-only ScriptTags, missing image dimensions, or form-label A11y issues. Triggers the optional store-deep-audit PPE event only when the PDP fetch succeeds.",
+      "default": false
+    },
+    "includePublicPixelIds": {
+      "title": "Include public ad pixel routing IDs (no PII)",
+      "type": "boolean",
+      "description": "If enabled, extracts non-personal public storefront routing IDs (e.g. GA4 G-*, GTM-*, AW-*, Meta pixel ID) to help agencies map migration scopes. Zero customer emails, phones, names, cookies, or tokens are ever stored.",
+      "default": true
+    },
+    "onlyFlaggedInDataset": {
+      "title": "Output only stores with findings (RED/AMBER)",
+      "type": "boolean",
+      "description": "When enabled, clean GREEN Shopify stores and non-Shopify/skipped targets are omitted from the main dataset (still summarized in AUDIT_SUMMARY.json).",
+      "default": false
+    },
+    "maxStores": {
+      "title": "Maximum unique stores to audit",
+      "type": "integer",
+      "description": "Hard upper cap on unique input domains processed in one run to keep spend predictable.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 500
+    },
+    "concurrency": {
+      "title": "Max concurrent hosts",
+      "type": "integer",
+      "description": "Polite concurrency across distinct store hostnames (kept low by default to respect merchant servers).",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "requestDelayMs": {
+      "title": "Minimum delay per worker (ms)",
+      "type": "integer",
+      "description": "Minimum pacing pause between requests within each worker (also respects higher robots.txt Crawl-delay up to 10s).",
+      "default": 550,
+      "minimum": 200,
+      "maximum": 10000
+    },
+    "timeoutSeconds": {
+      "title": "Per-request HTTP timeout (seconds)",
+      "type": "number",
+      "description": "Read/connect timeout per HTTPS request.",
+      "default": 8,
+      "minimum": 2,
+      "maximum": 20
+    },
+    "maxTotalChargeUsd": {
+      "title": "Optional run spending cap (USD)",
+      "type": "number",
+      "description": "Stops auditing cleanly once accumulated PPE event charges would exceed this budget (0 = rely on Apify platform maxTotalChargeUsd only).",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 1000
+    }
+  }
+}

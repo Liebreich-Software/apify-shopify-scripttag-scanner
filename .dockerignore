@@ -1,0 +1,11 @@
+tests/
+.pytest_cache/
+__pycache__/
+*.pyc
+storage/
+apify_storage/
+.venv/
+.env
+*.env
+.DS_Store
+samples/

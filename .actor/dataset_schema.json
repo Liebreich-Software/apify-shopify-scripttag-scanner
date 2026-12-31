@@ -1,0 +1,144 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "required": [
+      "domain",
+      "status",
+      "grade",
+      "isShopifyStore",
+      "robotsStatus",
+      "riskScore",
+      "scriptTagCount",
+      "dualStackBlindspot",
+      "cutoffDate",
+      "daysUntilCutoff",
+      "auditedAt"
+    ],
+    "properties": {
+      "domain": { "type": "string", "title": "Domain" },
+      "finalUrl": { "type": ["string", "null"], "title": "Final URL" },
+      "myshopifyDomain": { "type": ["string", "null"], "title": "myshopify.com Handle" },
+      "status": {
+        "type": "string",
+        "title": "Status",
+        "enum": [
+          "RED",
+          "AMBER",
+          "GREEN",
+          "NON_SHOPIFY",
+          "SKIPPED_ROBOTS",
+          "BOT_WALL",
+          "SSRF_BLOCKED",
+          "FETCH_ERROR",
+          "INVALID_URL"
+        ]
+      },
+      "grade": { "type": "string", "title": "Risk Grade", "enum": ["A", "B", "C", "D", "F", "N/A"] },
+      "agencyPriority": { "type": "string", "title": "Agency Priority", "enum": ["P0_URGENT", "P1_HIGH", "P2_MEDIUM", "P3_MONITOR", "NONE"] },
+      "isShopifyStore": { "type": "boolean", "title": "Shopify Store" },
+      "shopifyPlusIndicator": { "type": "boolean", "title": "Plus / Enterprise Signals" },
+      "robotsStatus": { "type": "string", "title": "robots.txt Status" },
+      "httpStatus": { "type": ["integer", "null"], "title": "HTTP Status" },
+      "ttfbMs": { "type": ["integer", "null"], "title": "TTFB (ms)" },
+      "riskScore": { "type": "integer", "title": "Health Score (0-100)" },
+      "scriptTagCount": { "type": "integer", "title": "asyncLoad ScriptTags" },
+      "totalFindings": { "type": "integer", "title": "Total Findings" },
+      "criticalCount": { "type": "integer", "title": "Critical Findings" },
+      "highCount": { "type": "integer", "title": "High Findings" },
+      "moderateCount": { "type": "integer", "title": "Moderate Findings" },
+      "trackingPixelCount": { "type": "integer", "title": "Tracking Pixels" },
+      "uiWidgetCount": { "type": "integer", "title": "UI Widgets" },
+      "checkoutRiskCount": { "type": "integer", "title": "Checkout Risks" },
+      "webPixelsDetected": { "type": "boolean", "title": "Web Pixels Detected" },
+      "themeAppBlocksDetected": { "type": "boolean", "title": "Theme App Blocks" },
+      "dualStackBlindspot": { "type": "boolean", "title": "Dual-Stack Blindspot" },
+      "detectedVendors": {
+        "type": "array",
+        "title": "Detected Vendors",
+        "items": { "type": "string" }
+      },
+      "detectedPixelIds": {
+        "type": "object",
+        "title": "Public Pixel Routing IDs"
+      },
+      "checkoutSignals": {
+        "type": "array",
+        "title": "Checkout & Plus Signals",
+        "items": { "type": "string" }
+      },
+      "performanceMetrics": {
+        "type": "object",
+        "title": "Performance Signals (Static HTML)"
+      },
+      "accessibilityGaps": {
+        "type": "object",
+        "title": "Accessibility Gaps (Static HTML)"
+      },
+      "deepPdpChecked": { "type": "boolean", "title": "Deep PDP Checked" },
+      "billedEvent": { "type": ["string", "null"], "title": "Billed Event" },
+      "errorCode": { "type": ["string", "null"], "title": "Error Code" },
+      "errorMessage": { "type": ["string", "null"], "title": "Error Message" },
+      "cutoffDate": { "type": "string", "title": "ScriptTag Cutoff Date" },
+      "daysUntilCutoff": { "type": "integer", "title": "Days Until Cutoff" },
+      "auditedAt": { "type": "string", "title": "Audited At (UTC)" },
+      "findings": {
+        "type": "array",
+        "title": "Detailed Findings",
+        "items": { "type": "object" }
+      },
+      "notes": {
+        "type": "array",
+        "title": "Audit Notes",
+        "items": { "type": "string" }
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Agency Lead & Risk Matrix",
+      "transformation": {
+        "fields": [
+          "domain",
+          "agencyPriority",
+          "grade",
+          "status",
+          "riskScore",
+          "isShopifyStore",
+          "shopifyPlusIndicator",
+          "scriptTagCount",
+          "dualStackBlindspot",
+          "checkoutRiskCount",
+          "criticalCount",
+          "highCount",
+          "robotsStatus",
+          "ttfbMs",
+          "detectedVendors",
+          "daysUntilCutoff"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Store Domain", "format": "text" },
+          "agencyPriority": { "label": "Priority", "format": "text" },
+          "grade": { "label": "Grade", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "riskScore": { "label": "Health Score", "format": "number" },
+          "isShopifyStore": { "label": "Shopify", "format": "boolean" },
+          "shopifyPlusIndicator": { "label": "Plus Signals", "format": "boolean" },
+          "scriptTagCount": { "label": "asyncLoad Tags", "format": "number" },
+          "dualStackBlindspot": { "label": "Dual-Stack", "format": "boolean" },
+          "checkoutRiskCount": { "label": "Checkout Risks", "format": "number" },
+          "criticalCount": { "label": "Critical", "format": "number" },
+          "highCount": { "label": "High", "format": "number" },
+          "robotsStatus": { "label": "robots.txt", "format": "text" },
+          "ttfbMs": { "label": "TTFB ms", "format": "number" },
+          "detectedVendors": { "label": "Vendors", "format": "array" },
+          "daysUntilCutoff": { "label": "Days Left", "format": "number" }
+        }
+      }
+    }
+  }
+}

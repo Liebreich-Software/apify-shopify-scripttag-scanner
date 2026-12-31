@@ -1,0 +1,2 @@
+# Only runtime SDK dependency; core HTTP/SSRF/robots/HTML/CSV/HTML-report engine uses Python stdlib.
+apify>=2.0.0,<4.0.0

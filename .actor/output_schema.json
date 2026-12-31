@@ -1,0 +1,37 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Shopify ScriptTag Extinction & Checkout Risk Auditor Output",
+  "description": "Structured per-store audit dataset plus agency-ready OWASP-safe CSV exports, JSON executive summary, and CSP-safe HTML report.",
+  "properties": {
+    "stores": {
+      "type": "string",
+      "title": "Audited Stores Dataset (JSON / CSV)",
+      "description": "Sorted overview table of every audited store with priority, grade, ScriptTag count, dual-stack flag, checkout risks, robots.txt status, and performance/A11y indicators.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "agencyCsv": {
+      "type": "string",
+      "title": "Agency Store Lead Matrix (CSV, CWE-1236 safe)",
+      "description": "One-row-per-store Excel-ready UTF-8 BOM CSV with OWASP CWE-1236 formula-injection protection.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/AGENCY_AUDIT.csv"
+    },
+    "findingsCsv": {
+      "type": "string",
+      "title": "Per-Finding Remediation Detail (CSV)",
+      "description": "One-row-per-finding remediation sheet covering ScriptTag, checkout, performance, and static WCAG 2.2 gaps.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/FINDINGS_DETAIL.csv"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Executive Audit Summary (JSON)",
+      "description": "Aggregate counts, top legacy vendors, official Shopify milestones, PPE charge summary, and benchmark methodology note.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/AUDIT_SUMMARY.json"
+    },
+    "htmlReport": {
+      "type": "string",
+      "title": "Agency Executive Report (HTML, CSP-safe)",
+      "description": "Printable executive report with strict hash-pinned CSP, zero inline JS, and zero inline style attributes.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/AGENCY_REPORT.html"
+    }
+  }
+}
